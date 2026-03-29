@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Доступ в интернет — учебная проверка</title>
+  <style>
+    :root { --bg:#0f172a; --card:#111827; --muted:#94a3b8; --ok:#16a34a; --bad:#dc2626; --text:#e5e7eb; --accent:#2563eb; }
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#0b1022,#111827 60%,#0f172a);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+    .card{width:min(760px,100%);background:rgba(17,24,39,.9);border:1px solid #1f2937;border-radius:20px;padding:26px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+    h1{margin:0 0 10px;font-size:28px} p{margin:8px 0;color:var(--muted)}
+    .task{margin:18px 0;padding:16px;border-radius:14px;background:#0b1220;border:1px solid #1f2937;font-size:24px;font-weight:700;letter-spacing:.3px}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    input{flex:1;min-width:180px;padding:12px 14px;border-radius:10px;border:1px solid #334155;background:#0b1220;color:var(--text);font-size:18px}
+    button{padding:12px 16px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+    button.secondary{background:#334155}
+    .status{margin-top:14px;font-weight:600}
+    .ok{color:#4ade80}.bad{color:#f87171}
+    .footer{margin-top:18px;font-size:13px;color:#94a3b8}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>📶 Доступ в интернет</h1>
+    <p>Чтобы получить дополнительное время в интернете, реши задачу для 5 класса.</p>
+    <div class="task" id="task">Загрузка задачи…</div>
+    <div class="row">
+      <input id="answer" type="number" inputmode="numeric" placeholder="Введи ответ" />
+      <button id="checkBtn">Проверить</button>
+      <button class="secondary" id="newBtn">Новая задача</button>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="footer">Демо-страница: сама по себе интернет не включает, а показывает логику авторизации по задаче.</div>
+  </main>
+
+  <script>
+    const taskEl = document.getElementById('task');
+    const answerEl = document.getElementById('answer');
+    const statusEl = document.getElementById('status');
+    let current = { text:'', answer:0 };
+
+    function rnd(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+
+    function makeTask(){
+      const type = rnd(1,4);
+      let a,b,c;
+      if(type===1){ a=rnd(12,99); b=rnd(11,88); current={text:`${a} + ${b} = ?`,answer:a+b}; }
+      if(type===2){ a=rnd(40,120); b=rnd(10,39); current={text:`${a} - ${b} = ?`,answer:a-b}; }
+      if(type===3){ a=rnd(6,14); b=rnd(3,12); current={text:`${a} × ${b} = ?`,answer:a*b}; }
+      if(type===4){ b=rnd(3,12); c=rnd(3,12); a=b*c; current={text:`${a} ÷ ${b} = ?`,answer:c}; }
+      taskEl.textContent = '🧮 ' + current.text;
+      answerEl.value='';
+      statusEl.textContent='';
+      statusEl.className='status';
+      answerEl.focus();
+    }
+
+    function check(){
+      const val = Number(answerEl.value);
+      if(!Number.isFinite(val)){
+        statusEl.textContent = '⚠️ Введите число.';
+        statusEl.className='status bad';
+        return;
+      }
+      if(val===current.answer){
+        statusEl.textContent = '✅ Верно! Доступ может быть разблокирован.';
+        statusEl.className='status ok';
+      } else {
+        statusEl.textContent = '❌ Неверно. Попробуй ещё раз или возьми новую задачу.';
+        statusEl.className='status bad';
+      }
+    }
+
+    document.getElementById('checkBtn').addEventListener('click', check);
+    document.getElementById('newBtn').addEventListener('click', makeTask);
+    answerEl.addEventListener('keydown', (e)=>{ if(e.key==='Enter') check(); });
+    makeTask();
+  </script>
+</body>
+</html>
